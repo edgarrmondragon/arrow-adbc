@@ -76,9 +76,15 @@ class AdbcRecordBatchReader(pyarrow.RecordBatchReader):
     def __exit__(self, exc_info, exc_val, exc_tb):
         pass
 
+    # https://github.com/apache/arrow/blob/dd619adc4fd5fbaef71cc8e82c9a8e27c4b52b1b/python/pyarrow/ipc.pxi#L753-L796
+    # https://github.com/apache/arrow/commit/e83c23bb86156ef32d073c8eb507d601847350e1#diff-9672229ceb2bb9ea88b68a8ee3263e37bae3ead2547c07cca86673c6c77d0180
+
     def __iter__(self):
+        return self
+
+    def __next__(self):
         try:
-            yield from self._reader
+            return self.read_next_batch()
         except Exception as e:
             self._helper.check_error(e)
 
